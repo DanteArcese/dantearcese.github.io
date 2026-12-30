@@ -1,0 +1,83 @@
+---
+title: What a golf app is guessing when it says 150 yards
+summary: One number on the screen, made from a volunteer's map, a weather report and some rules of thumb. Building Par For All meant deciding which guesses to admit to.
+date: 2026-12-30
+category: Par For All
+---
+import GreenDistances from '../../components/GreenDistances.astro';
+
+[Par For All](/projects/#par-for-all) is a free golf app for Android. It keeps score, tracks shots and works out your handicap, but the question you ask it most is a simple one: how far is it?
+
+I decide what the app should do, and Claude Code writes the code. The plan was 19 pieces of work, filed at 7:16 one morning, and the last of them was finished just after noon. Getting a distance on the screen isn't the hard part. Your phone knows where you are, the app knows where the green is, and the rest is geometry.
+
+Being honest about that distance took more thought, because almost everything behind it is a guess.
+
+## How far to which part?
+
+A green can be 30 yards deep, so "the green" isn't one place. Golf apps usually give three distances: front, center and back.
+
+The front isn't a fixed spot either. Par For All draws a line from you through the center of the green, and sees where that line crosses the edge. Walk to the other side of the hole and the front is somewhere else.
+
+<GreenDistances />
+
+Both of these golfers would say they have 150 yards. If they both land it 135 yards away, the one in the fairway is on the green, and the one on the left is short.
+
+This only works if the app knows the shape of the green. When it only knows the middle, it shows you the middle and leaves the other two out.
+
+## Who says the green is there?
+
+Par For All gets its maps from [OpenStreetMap](https://www.openstreetmap.org/about), a free map of the world that volunteers draw. Some courses have every bunker. Others are missing greens, or aren't there at all.
+
+So the app has to fill gaps. If a hole has no green on the map, it measures to the end of the line someone drew for the hole. If the par is missing, it goes by length: up to 250 yards is a par 3, up to 470 is a par 4.
+
+Those are decent guesses, and a golfer could easily take them for facts. After a download, the app lists them in plain words: which holes have no green, which pars were estimated, and that you should check them against the scorecard.
+
+Then it lets you fix them. Stand on the green, tap "Set green here," and that's where the green is from now on. If you download the course again later, your version wins, because you were standing there.
+
+## How far does it play?
+
+A 150-yard shot uphill into a cold wind isn't a 150-yard shot. The app also shows what the distance "plays like," using three rules of thumb:
+
+- **Slope:** every yard up adds a yard, and every yard down takes one off.
+- **Wind:** a headwind adds 1% per mph. A tailwind takes off only half that, because wind hurts more than it helps.
+- **Temperature:** about 1.3% for every 10 degrees away from 70°F. Cold makes it longer.
+
+Say the green is 150 yards away and 5 yards above you, with a 10 mph wind in your face on a 50-degree day.
+
+| | Yards |
+|---|---|
+| Measured distance | 150 |
+| Uphill | +5 |
+| Into the wind | +15 |
+| Cold | +4 |
+| Plays like | 174 |
+
+With the app's typical distances, that's the difference between a 6 iron and a 4 hybrid.
+
+None of this is exact. The wind comes from a weather service, for the course as a whole, not from the air above your ball. The rules are the same for a high wedge and a low 5 iron, which isn't how golf balls work. That's why the app keeps the measured distance as the main number, puts "plays like" underneath, and shows what each part added. If you don't believe the wind, you can take it back out.
+
+## Which club?
+
+The last guess is about you. Mark where you hit from, and the app learns how far each of your clubs goes. Until you've marked three shots with a club, it uses a typical distance for an average golfer.
+
+It says which one you're getting. "Your avg 150 yds" and "typical 140 yds" can sit in the same spot on the screen, but they shouldn't carry the same weight.
+
+## The map that was blurry twice
+
+The app can also show aerial photos of each hole. In the US you can save a course's photos to your phone ahead of time, sharp enough to see the edges of the bunkers. I saved some, opened a hole, and it was blurry.
+
+The first cause was a setting meant to help. Phone screens pack in so many pixels that street names on a map would be tiny, so the map enlarged everything about three times. That's good for street names. For photos, it meant taking a less detailed picture and stretching it, while the sharp one sat unused. Now photos are drawn at full detail and only the street map is enlarged.
+
+I updated the app, opened a hole, and it was still blurry.
+
+The second cause had nothing to do with the first. Saved photos load in the background, and nothing told the map to redraw when they were ready. It kept showing the rougher online photos until you happened to move it.
+
+Two bugs with the same symptom are easy to mistake for one bug that wasn't fixed. What made this one worse is that the map never said which photos it was showing. Now the credit in the corner adds "saved sharp photos" when you're looking at them.
+
+## What I took from it
+
+It's easy to make a screen look sure of itself. A number is a number, whether it came from a survey or from a rule of thumb, and people will trust it the same way unless you tell them otherwise.
+
+You can't build an app like this without guessing. What you can do is say where each number came from, and make it easy to correct. Most of the time that costs a few words: "estimated," "typical," "your average," "saved."
+
+Par For All has no ads, no account and nothing behind a paywall. You can [download it](https://github.com/DanteArcese/parforall/releases/latest) or read [the code](https://github.com/DanteArcese/parforall), and I'm still adding to it now and then.

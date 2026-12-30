@@ -1,0 +1,54 @@
+---
+// One green, 36 yards deep and 18 wide, with its center 150 yards away from both golfers.
+const deep = 36, wide = 18, center = 150, S = 7.5, cx = 330, cy = 175;
+// How far the edge is from the center along a line `deg` away from the green's long axis.
+const edge = (deg: number) => {
+  const t = (deg * Math.PI) / 180, a = deep / 2, b = wide / 2;
+  return (a * b) / Math.hypot(b * Math.cos(t), a * Math.sin(t));
+};
+const shots = [
+  { name: 'From the fairway', deg: 0, reach: 27, side: 1, cls: 'a' },
+  { name: 'From the left', deg: 60, reach: 30, side: -1, cls: 'b' },
+].map((s) => {
+  const t = (s.deg * Math.PI) / 180, e = edge(s.deg);
+  const at = (d: number) => ({ x: cx - Math.sin(t) * d * S, y: cy + Math.cos(t) * d * S });
+  return { ...s, from: at(s.reach), to: at(-e), front: at(e), back: at(-e), f: Math.round(center - e), b: Math.round(center + e) };
+});
+const [fair, left] = shots;
+---
+<figure>
+  <svg viewBox="0 0 640 400" role="img" aria-label={`Two shots at the same green, both 150 yards from its center. From the fairway the front is ${fair.f} yards and the back ${fair.b}. From the left the front is ${left.f} and the back ${left.b}.`}>
+    <ellipse class="green" cx={cx} cy={cy} rx={(wide / 2) * S} ry={(deep / 2) * S} />
+    {shots.map((s) => (
+      <g class={s.cls}>
+        <line x1={s.from.x} y1={s.from.y} x2={s.to.x} y2={s.to.y} />
+        <circle cx={s.front.x} cy={s.front.y} r="6" /><circle cx={s.back.x} cy={s.back.y} r="6" />
+      </g>
+    ))}
+    <circle class="mid" cx={cx} cy={cy} r="6" />
+    <text x={cx + 14} y={cy + 24}>150</text>
+    <g class="a">
+      <text x={fair.back.x + 14} y={fair.back.y - 8}>back {fair.b}</text>
+      <text x={fair.front.x + 14} y={fair.front.y + 24}>front {fair.f}</text>
+      <text class="who" x={fair.from.x} y={fair.from.y + 20} text-anchor="middle">{fair.name}</text>
+    </g>
+    <g class="b">
+      <text x={left.back.x + 14} y={left.back.y - 4}>back {left.b}</text>
+      <text x={left.front.x - 12} y={left.front.y - 8} text-anchor="end">front {left.f}</text>
+      <text class="who" x={left.from.x - 10} y={left.from.y + 22} text-anchor="middle">{left.name}</text>
+    </g>
+  </svg>
+  <figcaption class="meta">A made-up green, 36 yards deep and 18 wide. Both golfers are 150 yards from its center.</figcaption>
+</figure>
+<style>
+  figure { margin: 2.5rem 0; }
+  svg { display: block; width: 100%; height: auto; }
+  text { font: 600 17px var(--sans); fill: var(--ink); font-variant-numeric: tabular-nums; }
+  .green { fill: color-mix(in srgb, var(--green) 20%, var(--stock)); stroke: var(--green); stroke-width: 2; }
+  line { stroke-width: 2.5; stroke-dasharray: 7 6; }
+  .a line { stroke: var(--ink); } .a circle { fill: var(--ink); }
+  .b line { stroke: var(--pencil); } .b circle, .b text { fill: var(--pencil); }
+  .mid { fill: var(--stock); stroke: var(--ink); stroke-width: 2.5; }
+  figcaption { margin-top: .75rem; }
+  @media (max-width: 38rem) { text { font-size: 23px; } }
+</style>
