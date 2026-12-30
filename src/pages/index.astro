@@ -1,0 +1,41 @@
+---
+import { getCollection } from 'astro:content';
+import Base from '../layouts/Base.astro';
+import { projects } from '../data/projects';
+import { day } from '../data/dates';
+
+const posts = (await getCollection('writing')).sort((a, b) => +b.data.date - +a.data.date);
+const intro = 'I build apps and set AI loose on games. This is where I write down how they work and what went wrong.';
+---
+<Base description={intro}>
+  <h1>Dante Arcese</h1>
+  <p class="lede">{intro}</p>
+
+  {posts.length > 0 && (
+    <section class="section">
+      <h2>Writing</h2>
+      <ul class="card-list">
+        {posts.map((p) => (
+          <li><a href={`/writing/${p.id}/`}>
+            <strong>{p.data.title}</strong>
+            <span class="line">{p.data.summary}</span>
+            <span class="meta">{day(p.data.date)}</span>
+          </a></li>
+        ))}
+      </ul>
+    </section>
+  )}
+
+  <section class="section">
+    <h2>Projects</h2>
+    <ul class="card-list">
+      {projects.map((p) => (
+        <li><a href={`/projects/#${p.id}`}>
+          <strong>{p.name}</strong>
+          <span class="line">{p.line}</span>
+          <span class="meta">{p.kind}</span>
+        </a></li>
+      ))}
+    </ul>
+  </section>
+</Base>

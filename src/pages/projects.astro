@@ -1,0 +1,19 @@
+---
+import { Image } from 'astro:assets';
+import Base from '../layouts/Base.astro';
+import { projects } from '../data/projects';
+---
+<Base title="Projects" description="Ghost Controller, Gritmark and Par For All: what they are and where to get them.">
+  <h1>Projects</h1>
+  {projects.map((p) => (
+    <section class="project" id={p.id}>
+      <div class="text">
+        <div class="meta">{p.kind}</div>
+        <h2>{p.name}</h2>
+        {p.body.map((t) => <p>{t}</p>)}
+        <ul class="links">{p.links.map((l) => <li><a href={l.href}>{l.label}</a></li>)}</ul>
+      </div>
+      {p.image && <Image src={p.image.src} alt={p.image.alt} width={416} densities={[1, 2]} />}
+    </section>
+  ))}
+</Base>

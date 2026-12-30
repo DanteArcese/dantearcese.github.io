@@ -1,0 +1,58 @@
+---
+import '@fontsource-variable/archivo/wdth.css';
+import '@fontsource-variable/source-serif-4/wght.css';
+import '@fontsource-variable/source-serif-4/wght-italic.css';
+import '../styles/global.css';
+
+interface Props { title?: string; description: string; type?: 'website' | 'article' }
+const { title, description, type = 'website' } = Astro.props;
+const fullTitle = title ? `${title} | Dante Arcese` : 'Dante Arcese';
+const url = new URL(Astro.url.pathname, Astro.site);
+const here = Astro.url.pathname;
+const nav = [
+  { href: '/', label: 'Home', on: here === '/' || here.startsWith('/writing') },
+  { href: '/projects/', label: 'Projects', on: here.startsWith('/projects') },
+  { href: '/about/', label: 'About', on: here.startsWith('/about') },
+];
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{fullTitle}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={url} />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="alternate" type="application/rss+xml" title="Dante Arcese" href="/rss.xml" />
+    <link rel="sitemap" href="/sitemap-index.xml" />
+    <meta property="og:title" content={title ?? 'Dante Arcese'} />
+    <meta property="og:description" content={description} />
+    <meta property="og:type" content={type} />
+    <meta property="og:url" content={url} />
+    <meta name="twitter:card" content="summary" />
+  </head>
+  <body>
+    <header class="site-header page">
+      <a class="name" href="/">Dante Arcese</a>
+      <nav aria-label="Main">
+        {nav.map((n) => (
+          <a href={n.href} aria-current={n.on ? 'page' : undefined}>
+            {n.label}
+            {n.on && (
+              <svg viewBox="0 0 100 40" preserveAspectRatio="none" aria-hidden="true">
+                <path d="M62 3C30 0 3 7 2 20c-1 13 24 18 50 17 27-1 47-7 46-19C97 7 72 1 44 5" />
+              </svg>
+            )}
+          </a>
+        ))}
+      </nav>
+    </header>
+    <main class="page"><slot /></main>
+    <footer class="site-footer page meta">
+      <a href="https://github.com/DanteArcese">GitHub</a>
+      <a href="https://www.youtube.com/@GhostController">YouTube</a>
+      <a href="/rss.xml">RSS</a>
+    </footer>
+  </body>
+</html>
