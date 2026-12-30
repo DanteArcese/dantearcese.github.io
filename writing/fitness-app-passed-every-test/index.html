@@ -1,0 +1,65 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>My fitness app passed every test, then broke on my phone | Dante Arcese</title><meta name="description" content="Four bugs in Gritmark got past the tests. Each one was hiding in a place where the test and the real world weren't the same."><link rel="canonical" href="https://dantearcese.com/writing/fitness-app-passed-every-test/"><link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="alternate" type="application/rss+xml" title="Dante Arcese" href="/rss.xml"><link rel="sitemap" href="/sitemap-index.xml"><meta property="og:title" content="My fitness app passed every test, then broke on my phone"><meta property="og:description" content="Four bugs in Gritmark got past the tests. Each one was hiding in a place where the test and the real world weren't the same."><meta property="og:type" content="article"><meta property="og:url" content="https://dantearcese.com/writing/fitness-app-passed-every-test/"><meta name="twitter:card" content="summary"><link rel="stylesheet" href="/_astro/Base.DJmpMXhu.css"></head><body><header class="site-header page"><a class="name" href="/">Dante Arcese</a><nav aria-label="Main"><a href="/" aria-current="page">Home<svg viewBox="0 0 100 40" preserveAspectRatio="none" aria-hidden="true"><path d="M62 3C30 0 3 7 2 20c-1 13 24 18 50 17 27-1 47-7 46-19C97 7 72 1 44 5"></path></svg></a><a href="/projects/">Projects</a><a href="/about/">About</a></nav></header><main class="page"><article><h1>My fitness app passed every test, then broke on my phone</h1><p class="meta" style="margin-top:1rem"><time datetime="2026-12-30">Dec 30, 2026</time>, in Gritmark</p><div class="prose"><p><a href="/projects/#gritmark">Gritmark</a> is an Android app I made to keep my lifting, running and food in one place. It has no account and no server, so what you log stays on your phone.</p>
+<p>I decide what it should do, and Claude Code writes the code. The plan was saved at 6:27 one morning at the end of November. By 8:12 the app had a strength log, a food diary and a GPS tracker, and by 9:34 there was a version I could install. Nothing gets released unless the automated tests pass, and they had passed.</p>
+<p>By 12:30, my phone had found three bugs.</p>
+<h2 id="what-the-tests-were-good-at">What the tests were good at</h2>
+<p>The tests did earn their keep. One of the first things they caught was a runner covering ground without moving.</p>
+<p>GPS is never quite sure where you are. Stand still, and the position it reports still wanders by a few meters. If an app adds up every little jump, waiting at a crosswalk counts as running.</p>
+<p>One test acts this out. It gives the tracker five minutes of standing still, with the position jumping around by up to 4.5 meters each second. Add up those jumps and you get about 900 meters. The test fails if Gritmark counts more than 20.</p>
+<p>To pass, the tracker throws out positions the phone itself says are unreliable, averages the last five, and counts nothing until you have clearly moved. That is a good job for a test, because everything that matters fits inside it. The positions go in, and a distance comes out.</p>
+<p>The bugs that got through all depended on something outside.</p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>What the tests used</th>
+<th>What my phone had</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Barcode scanner</td>
+<td>The development build</td>
+<td>The smaller release build</td>
+</tr>
+<tr>
+<td>Food search</td>
+<td>Saved answers from the food database</td>
+<td>The live database</td>
+</tr>
+<tr>
+<td>Update check</td>
+<td>Nothing: no test pressed the button</td>
+<td>A tap on the button</td>
+</tr>
+<tr>
+<td>Calendar sync</td>
+<td>A calendar that kept everything</td>
+<td>Google Calendar</td>
+</tr>
+</tbody>
+</table>
+<h2 id="the-first-fix-was-for-the-wrong-bug">The first fix was for the wrong bug</h2>
+<p>The barcode scanner kept crashing the app. Claude read the code and found a believable cause: the camera could still be sending pictures while the scanner was shutting down. It fixed that, and version 0.6.2 went out at 11:20.</p>
+<p>At 11:31 it crashed again.</p>
+<p>This time there was a crash report, and it showed the app failing while the scanner was starting up, not shutting down. The real cause was in how the app gets packaged. Before a release, a tool removes any code that looks unused, to make the download smaller. The barcode library finds some of its own parts by name while it’s running, and the tool can’t see that. It decided a piece was unused and took it out.</p>
+<p>The tests run on the development version, which skips that step. In the version being tested, the bug didn’t exist.</p>
+<p>The first explanation fit everything we knew. It was still a guess, and one crash report was worth more than a careful reading of the code. Since Gritmark has no server, nothing gets reported to me automatically. The button that sends a crash report had been added in 0.6.2, the same release as the wrong fix.</p>
+<h2 id="the-error-message-was-wrong">The error message was wrong</h2>
+<p>Tapping “Check now” for updates always said “Couldn’t reach GitHub.” That sounds like a network problem, and it wasn’t one. The app had never tried.</p>
+<p>Android doesn’t let an app use the network from the part that draws the screen, because a slow connection would freeze it. The button did exactly that, so Android stopped it. The error arrived without a description, and the app filled in its best guess: couldn’t reach GitHub.</p>
+<p>The fix for the bug was to move the work off the screen’s thread. The other half of the fix was the message. Now, if the app doesn’t know what went wrong, it shows the name of the error instead of making up a reason.</p>
+<h2 id="it-worked-about-half-the-time">It worked about half the time</h2>
+<p>Food search uses the USDA’s public database, and it kept failing with an error that means “bad request.” The confusing part was that the same search might work a moment later.</p>
+<p>The search asked for four sets of foods at once. Trying them against the live service showed that any request including one of them, the foods from the USDA’s diet survey, failed about half the time. The other three worked ten times out of ten. Gritmark now searches those three.</p>
+<p>The tests for food search used real answers from the USDA, saved in files. That’s a sensible way to check that the app can read an answer. It says nothing about whether you’ll get one.</p>
+<h2 id="the-careful-rule-that-made-a-mess">The careful rule that made a mess</h2>
+<p>The fourth bug came two days later, and its cause was a safety rule.</p>
+<p>Gritmark can put your training plan in your calendar. Nobody wants a fitness app deleting their dentist appointment, so it puts a hidden mark on every event it creates, and it never touches an event without one.</p>
+<p>Then events started showing up twice. “Remove all Gritmark events” left them there.</p>
+<p>Google’s calendar sync can drop that hidden mark. Once it was gone, Gritmark looked at its own events, decided they belonged to someone else, and politely left them alone. Then it noticed the plan was missing from the calendar and added it again.</p>
+<p>The tests had checked for duplicates, and for leaving other apps’ events alone. But they used a stand-in calendar that gave back exactly what it was given, and the real one didn’t.</p>
+<p>Every event also has a visible link back to Gritmark in its description, and that survives the sync. So now the app accepts either one as proof. The rule is the same, but it no longer depends on something another company’s software can throw away. There is also a test where the hidden marks go missing.</p>
+<h2 id="what-i-took-from-it">What I took from it</h2>
+<p>A test only checks the world you built for it. These were reasonable tests, and they had quietly assumed things: that the released app is the same as the tested one, that the service answers, that a calendar keeps what you put in it.</p>
+<p>When something fails only on the phone, that’s the place to start. “What’s different between here and there?” is a better first question than “what’s wrong with the code?”</p>
+<p>Gritmark is free, and I’m still adding to it now and then. You can <a href="https://github.com/DanteArcese/gritmark/releases/latest">download it</a> or read <a href="https://github.com/DanteArcese/gritmark">the code</a>, including <a href="https://github.com/DanteArcese/gritmark/issues/1">the crash report</a>.</p></div></article></main><footer class="site-footer page meta"><a href="https://github.com/DanteArcese">GitHub</a><a href="https://www.linkedin.com/in/dantearcese/">LinkedIn</a><a href="https://www.youtube.com/@GhostController">YouTube</a><a href="/rss.xml">RSS</a></footer></body></html>
