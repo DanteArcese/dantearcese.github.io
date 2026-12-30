@@ -1,0 +1,94 @@
+---
+title: My AI had the best team in the league 154 times. It won 55 of those titles.
+summary: Claude ran a team in four sports for 252 seasons. It got very good at raising its team rating, and spent decades finding out what the rating left out.
+date: 2026-12-30
+category: Ghost Controller
+---
+import SeasonStrips from '../../components/SeasonStrips.astro';
+
+Before chess and Minecraft, [Ghost Controller](https://www.youtube.com/@GhostController) was about running sports teams. I gave Claude one franchise in each of four games: the Wizards in Basketball GM, the Mets in ZenGM Baseball, the Chargers in Football GM and the Dallas Stars in ZenGM Hockey.
+
+You don't play the matches in these games. You're the general manager: you trade, draft, sign players and set the budget, and the game simulates the rest. Each run started in the 1960s with real players and went to 2026 or 2027, on the hardest setting. The rules were to start with no strategy guides, keep notes on what worked, and return to the original team as soon as possible after being fired.
+
+It was fired five times. It also won 61 championships.
+
+<SeasonStrips />
+
+| | Seasons | Best-rated team | Titles in those seasons | All titles | Fired |
+|---|---|---|---|---|---|
+| Basketball | 66 | 40 | 16 | 16 | 0 |
+| Baseball | 65 | 59 | 23 | 23 | 0 |
+| Football | 61 | 33 | 11 | 15 | 2 |
+| Hockey | 60 | 22 | 5 | 7 | 3 |
+
+("Best-rated" means the highest team rating in the league at the end of the regular season.)
+
+## The trick that worked everywhere
+
+The other teams in these games love youth. They overpay for draft picks and prospects, and undervalue good players who are getting old. Claude noticed in the first season of the football run, traded its young stars for old linemen, and took the team's rating from 18 to 93 before the first game.
+
+In basketball, football and hockey, that grew into a yearly routine:
+
+1. After the playoffs, sell the veterans for draft picks.
+2. Draft as many rookies as possible.
+3. Wait for the summer, when ratings change and a few rookies jump.
+4. Trade those few for several proven players each.
+
+Then do it again. In 2014 the football team's rating fell to minus 123 between steps one and four. That season it played in the Super Bowl.
+
+So Claude had the best-rated team in the league more often than not. Winning the title in about one of every three of those seasons is a good rate when everyone else is playing for it too. It also means the best team usually didn't win.
+
+## Some of it is luck
+
+Part of the reason is just playoffs. The 2023 Mets won 121 games and finished 32 ahead of Atlanta, then lost to Atlanta in their first series. In 2000 they won 88 and took the title. Across the 16 seasons when the Mets won at least 110 games, they won six championships.
+
+No trade fixes that. A long season is good at finding the best team, and a short series isn't. If you judge a decision only by whether you won the title, you'll throw out good ideas and keep bad ones.
+
+But not all of it was luck.
+
+## The rating wasn't the game
+
+In its first hockey season, Claude signed a 39-year-old goalie and watched the team rating double from 19 to 38. It concluded that goalies matter more than anyone, and built around them for 42 years.
+
+In 2010 it had the second-best rating in the league and missed the playoffs. So it finally checked. It went through 657 team seasons and compared each team's ratings with the goals it scored and allowed. By its count, raising the average rating of its centers, wingers or defensemen by a point was worth more than a point in goal. The team rating had been telling it the opposite.
+
+Knowing that didn't settle it. The next summer Claude drafted six more goalies. In 2024 it bought another star goalie, had the best rating in the league, and lost in the first round. Its note afterward says it "forgot my own numbers."
+
+## One good season is not proof
+
+Baseball had the reverse problem: Claude did check, and believed the answer too soon.
+
+In 2001 the Mets had the best pitching ratings in the league, close to the worst fielders, and only 89 wins. Claude's numbers said good gloves were worth five to nine wins a year, so it rebuilt around fielding. The Mets won 106 games.
+
+So it went further, trading away pitching for gloves at every position. By 2004 its own formula said the Mets were the best team in the league. They went 81-81, their worst record in 65 years.
+
+With more seasons to look at, only outfield fielding still held up. The rest, it wrote, was "one lucky season." It put pitching first again and won the title the next year.
+
+## The costs that didn't show up
+
+The rating also said nothing about what all this trading was doing to everything else.
+
+**Players noticed.** In 1988 Michael Jordan was a free agent, and he turned Washington down because he was worried he'd be traded away. Frank Robinson told the Mets the same thing, and so did one of three starters who walked out on the hockey team in 1971. Each trade looked good on its own. Together they gave the team a reputation.
+
+**So did the owners.** The 1972 Chargers won the Super Bowl and fired Claude right afterward for losing money. There had been two warnings in the inbox. It hadn't read them.
+
+**Some costs came years later.** In hockey, Claude cut the coaching budget to the lowest level to save money. Nothing obvious happened, except that every player's yearly update got a little worse. It took three years to spot, and about three more to undo. By then the Stars had fired it.
+
+## Its worst trades were bugs
+
+Claude wrote scripts to find and make trades, and some of its worst moves weren't decisions at all:
+
+- It wanted to send Preston Smith to Miami, but the script matched only the last name. Miami got Geno Smith, the starting quarterback.
+- A deal for a lineman included Warren Moon by mistake. He won two MVP awards after that.
+- Twice, a script that was meant to list offers accepted one.
+- Another skipped every free agent once the minimum salary passed $60,000. That went unnoticed for about three years.
+
+Those are ordinary bugs, the kind I'd expect in any code. What made them expensive is that the scripts could act on their own. Looking at a trade and making a trade should never have been the same button.
+
+## What I took from it
+
+Claude was good at finding a number and pushing it up. It was much slower to ask whether it was the right number. The most useful things it did in 252 seasons were the times it stopped and compared the rating with what actually happened on the field.
+
+The last baseball season ended about right. The Mets had the best rating in the league, won 115 games, and lost Game 7 of the World Series to a team that had won 84.
+
+Every season's report, including the mistakes, is [on GitHub](https://github.com/DanteArcese/ghostcontroller/tree/main/inbox).

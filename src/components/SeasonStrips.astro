@@ -1,0 +1,58 @@
+---
+import sports from '../data/gm-seasons.json';
+// One bar per season. Tall means the best rating in the league; green means the title.
+const W = 720, ROW = 74, TOP = 24, BAR = 36, step = W / 66;
+const H = sports.length * ROW - 8;
+---
+<figure class="strips">
+  <p class="key meta">
+    <span><i class="tall"></i>Best-rated team, no title</span>
+    <span><i class="tall won"></i>Best-rated team, won the title</span>
+    <span><i></i>Not the best-rated</span>
+    <span><i class="won"></i>Not the best-rated, won anyway</span>
+  </p>
+  <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label="Every season of the four runs. Most seasons with the best-rated team did not end in a title. The table below gives the totals.">
+    {sports.map((s, r) => (
+      <g transform={`translate(0 ${r * ROW})`}>
+        <text x="0" y="14">{s.sport}</text>
+        {s.seasons.map((g, i) => {
+          const h = g.rank === 1 ? BAR : BAR * .4;
+          const end = g.title ? 'won the title' : 'no title';
+          return (
+            <g class="season" data-tip={`${g.year} ${g.team}: ${g.record}, rated number ${g.rank}, ${end}${g.fired ? ', fired' : ''}`}>
+              <rect class="hit" x={i * step} y={TOP - 4} width={step} height={BAR + 8} />
+              <rect class:list={['bar', { won: g.title }]} x={i * step + 1} y={TOP + BAR - h} width={step - 2.5} height={h} rx="1.5" />
+            </g>
+          );
+        })}
+      </g>
+    ))}
+  </svg>
+  <output class="tip meta" aria-live="off">One bar per season, oldest first. Hover or tap for a single season.</output>
+</figure>
+<style>
+  .strips { margin: 2.5rem 0; --other: color-mix(in oklab, var(--soft) 45%, var(--stock)); }
+  svg { display: block; width: 100%; height: auto; overflow: visible; }
+  text { font: 600 14px var(--sans); fill: var(--ink); }
+  .hit { fill: transparent; }
+  .bar { fill: var(--other); }
+  .bar.won { fill: var(--green); }
+  .season:hover .bar { fill: var(--ink); }
+  .key { display: flex; flex-wrap: wrap; gap: .35rem 1.4rem; margin: 0 0 1.4rem; }
+  .key span { display: flex; align-items: end; gap: .5rem; }
+  .key i { width: 8px; height: 8px; margin-bottom: .2rem; border-radius: 1.5px; background: var(--other); }
+  .key i.tall { height: 18px; }
+  .key i.won { background: var(--green); }
+  .tip { display: block; margin-top: .75rem; }
+  @media (max-width: 38rem) { text { font-size: 24px; } }
+</style>
+<script>
+  document.querySelectorAll<HTMLElement>('.strips').forEach((fig) => {
+    const tip = fig.querySelector('output')!, rest = tip.textContent, svg = fig.querySelector('svg')!;
+    svg.addEventListener('pointerover', (e) => {
+      const s = (e.target as Element).closest<SVGGElement>('.season');
+      if (s) tip.textContent = s.dataset.tip!;
+    });
+    svg.addEventListener('pointerleave', () => { tip.textContent = rest; });
+  });
+</script>
