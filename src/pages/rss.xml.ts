@@ -6,7 +6,7 @@ export async function GET(context: APIContext) {
   const posts = (await getCollection('writing')).sort((a, b) => +b.data.date - +a.data.date);
   return rss({
     title: 'Dante Arcese',
-    description: 'How the apps and game-playing AIs work, and what went wrong.',
+    description: 'Writing about data, AI, software and whatever I’m working on.',
     site: context.site!,
     items: posts.map((p) => ({ title: p.data.title, description: p.data.summary, pubDate: p.data.date, link: `/writing/${p.id}/` })),
   });

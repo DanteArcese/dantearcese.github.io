@@ -5,7 +5,7 @@ import { projects } from '../data/projects';
 import { day } from '../data/dates';
 
 const posts = (await getCollection('writing')).sort((a, b) => +b.data.date - +a.data.date);
-const intro = 'I build apps and set AI loose on games. This is where I write down how they work and what went wrong.';
+const intro = 'I’m a data engineer who likes building things. I write here about data, AI, software and whatever I’m working on.';
 ---
 <Base description={intro}>
   <h1>Dante Arcese</h1>
