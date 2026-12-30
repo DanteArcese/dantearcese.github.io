@@ -8,7 +8,10 @@ git push origin main
 rm -rf dist
 npm run build
 touch dist/.nojekyll
-tree=$(GIT_INDEX_FILE=.git/deploy-index sh -c 'rm -f .git/deploy-index; git --work-tree=dist add -A -f . && git write-tree')
-rm -f .git/deploy-index
+index="$PWD/.git/deploy-index"
+rm -f "$index"
+GIT_INDEX_FILE="$index" git --git-dir="$PWD/.git" --work-tree="$PWD/dist" add -A -f "$PWD/dist"
+tree=$(GIT_INDEX_FILE="$index" git write-tree)
+rm -f "$index"
 commit=$(git commit-tree "$tree" -m "Publish $(git rev-parse --short HEAD)")
 git push -f origin "$commit:refs/heads/gh-pages"
